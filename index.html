@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小米 / 红米 Redmi 路由器 SN 计算 Root 密码</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='%23FF6900'/%3E%3Cpath fill='%23fff' d='M10 33V15h14.5c3.7 0 6 2.3 6 6v12h-4.2V21.4c0-1.7-1-2.6-2.7-2.6h-9.4V33H10zm8.25-11.2h4v11.2h-4V21.8zM34 15h4.2v18H34V15z'/%3E%3C/svg%3E">
+  <meta name="keywords" content="小米,红米,Redmi,SN计算,Root密码,SSH密码">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --bg-accent: radial-gradient(circle at 20% 0%, rgba(255, 105, 0, 0.08), transparent 45%),
+                   radial-gradient(circle at 85% 100%, rgba(255, 138, 0, 0.06), transparent 45%);
+      --card: #ffffff;
+      --card-subtle: #f8f9fb;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --primary: #ff6900;
+      --primary-hover: #e85d00;
+      --primary-soft: rgba(255, 105, 0, 0.1);
+      --primary-ring: rgba(255, 105, 0, 0.22);
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --info: #2563eb;
+      --info-soft: rgba(37, 99, 235, 0.1);
+      --shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.12), 0 2px 6px -1px rgba(15, 23, 42, 0.05);
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1115;
+      --bg-accent: radial-gradient(circle at 20% 0%, rgba(255, 105, 0, 0.14), transparent 45%),
+                   radial-gradient(circle at 85% 100%, rgba(255, 138, 0, 0.08), transparent 45%);
+      --card: #181b22;
+      --card-subtle: #1f232c;
+      --border: #2a2f3b;
+      --border-strong: #3a4150;
+      --text: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --primary: #ff7a1a;
+      --primary-hover: #ff8c38;
+      --primary-soft: rgba(255, 122, 26, 0.15);
+      --primary-ring: rgba(255, 122, 26, 0.28);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.15);
+      --info: #60a5fa;
+      --info-soft: rgba(96, 165, 250, 0.14);
+      --shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.55), 0 2px 8px -2px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image: var(--bg-accent);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      line-height: 1.5;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .card-watermark {
+      position: absolute;
+      top: -18px;
+      right: -18px;
+      width: 150px;
+      height: 150px;
+      color: var(--primary);
+      opacity: 0.055;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    [data-theme="dark"] .card-watermark {
+      opacity: 0.09;
+    }
+
+    /* Header */
+    .header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #ff6900 0%, #ff821c 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 18px -5px rgba(255, 105, 0, 0.5);
+    }
+
+    .title-group h1 {
+      font-size: 18.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+
+    .brand-tags {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .brand-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+    }
+
+    .brand-chip.mi {
+      background: var(--primary-soft);
+      border-color: transparent;
+      color: var(--primary);
+    }
+
+    .brand-chip.redmi {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: transparent;
+      color: #dc2626;
+    }
+
+    [data-theme="dark"] .brand-chip.redmi {
+      background: rgba(248, 113, 113, 0.15);
+      color: #f87171;
+    }
+
+    .theme-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-subtle);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    /* Form */
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .mode-badge {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--card-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+    }
+
+    .mode-badge.modern {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: transparent;
+    }
+
+    .mode-badge.legacy {
+      background: var(--info-soft);
+      color: var(--info);
+      border-color: transparent;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .sn-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 42px 0 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--card-subtle);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 15px;
+      letter-spacing: 0.02em;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .sn-input::placeholder {
+      font-family: var(--font-sans);
+      color: var(--text-muted);
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+
+    .sn-input:focus {
+      border-color: var(--primary);
+      background: var(--card);
+      box-shadow: 0 0 0 4px var(--primary-ring);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 10px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .clear-btn.visible {
+      display: flex;
+    }
+
+    .clear-btn:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    /* Salt Mode Switcher */
+    .salt-selector {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .salt-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .pill-btn {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .pill-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Action Row */
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      height: 44px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--primary);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 12px -2px rgba(255, 105, 0, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.985);
+    }
+
+    .btn-secondary {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--card-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    /* Result Box */
+    .result-box {
+      margin-top: 22px;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      transition: all 0.25s ease;
+    }
+
+    .result-box.has-result {
+      border-color: var(--primary);
+      background: linear-gradient(180deg, var(--primary-soft) 0%, var(--card-subtle) 100%);
+    }
+
+    .result-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .result-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .copy-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .copy-btn.copied {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .pwd-display {
+      font-family: var(--font-mono);
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--text);
+      text-align: center;
+      padding: 10px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      border: 1px dashed var(--border-strong);
+      user-select: all;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .pwd-display.empty {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: 0;
+      color: var(--text-muted);
+      padding: 16px 6px;
+      user-select: none;
+    }
+
+    .ssh-bar {
+      margin-top: 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .ssh-bar.visible {
+      display: flex;
+    }
+
+    .ssh-cmd {
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ssh-cmd span {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .mini-copy {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .mini-copy:hover {
+      background: var(--primary-soft);
+    }
+
+    /* History */
+    .history-section {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+
+    .history-section.visible {
+      display: block;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .history-header span {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .text-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+    }
+
+    .text-btn:hover {
+      color: var(--primary);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .history-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .history-sn {
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-pwd {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text);
+      letter-spacing: 0.06em;
+    }
+
+    /* Footer Tips */
+    .tips {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .tips summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tips summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .tips summary .chevron {
+      transition: transform 0.2s ease;
+      color: var(--text-muted);
+    }
+
+    .tips[open] summary .chevron {
+      transform: rotate(180deg);
+    }
+
+    .tips-content {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tips-content code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .footer-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #18181b;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      z-index: 100;
+    }
+
+    [data-theme="dark"] .toast {
+      background: #f4f4f5;
+      color: #18181b;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 20px;
+      }
+      .pwd-display {
+        font-size: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="card">
+      <svg class="card-watermark" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <circle cx="60" cy="60" r="14" stroke="currentColor" stroke-width="5"></circle>
+        <path d="M36 60a24 24 0 0 1 48 0" stroke="currentColor" stroke-width="5" stroke-linecap="round"></path>
+        <path d="M20 60a40 40 0 0 1 80 0" stroke="currentColor" stroke-width="5" stroke-linecap="round"></path>
+        <path d="M34 86h52a8 8 0 0 1 8 8v8H26v-8a8 8 0 0 1 8-8z" stroke="currentColor" stroke-width="5"></path>
+      </svg>
+
+      <header class="header">
+        <div class="brand">
+          <div class="logo" aria-label="Xiaomi Mi Logo">
+            <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path fill="currentColor" d="M10 33V15h14.5c3.7 0 6 2.3 6 6v12h-4.2V21.4c0-1.7-1-2.6-2.7-2.6h-9.4V33H10zm8.25-11.2h4v11.2h-4V21.8zM34 15h4.2v18H34V15z"/>
+            </svg>
+          </div>
+          <div class="title-group">
+            <h1>小米 / 红米路由器 Root 密码计算器</h1>
+            <div class="brand-tags">
+              <span class="brand-chip mi">Xiaomi</span>
+              <span class="brand-chip redmi">Redmi</span>
+              <span class="brand-chip">MiWiFi SSH</span>
+              <span class="brand-chip">本地离线</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="theme-btn" id="themeToggle" title="切换浅色/深色主题" aria-label="切换主题">
+          <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </header>
+
+      <div class="field-header">
+        <label class="field-label" for="sn">设备序列号 (SN)</label>
+        <span class="mode-badge" id="modeBadge">等待输入</span>
+      </div>
+
+      <div class="input-wrap">
+        <input
+          type="text"
+          id="sn"
+          class="sn-input"
+          placeholder="输入路由器 SN，例如 12345/A1B2C3D4"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+        >
+        <button type="button" class="clear-btn" id="clearBtn" title="清空输入" aria-label="清空输入">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="salt-selector" role="group" aria-label="算法模式">
+        <span class="salt-label">算法模式：</span>
+        <button type="button" class="pill-btn active" data-mode="auto">自动识别</button>
+        <button type="button" class="pill-btn" data-mode="others">通用机型 (含 /)</button>
+        <button type="button" class="pill-btn" data-mode="r1d">R1D / R2D</button>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="calcBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          计算 Root 密码
+        </button>
+        <button type="button" class="btn-secondary" id="pasteBtn" title="从剪贴板粘贴 SN">
+          粘贴
+        </button>
+      </div>
+
+      <div class="result-box" id="resultBox">
+        <div class="result-top">
+          <span class="result-title">SSH Root 密码</span>
+          <button type="button" class="copy-btn" id="copyBtn" disabled>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="copyBtnText">复制密码</span>
+          </button>
+        </div>
+        <div id="PWD" class="pwd-display empty">输入 SN 后自动计算 8 位 Root 密码</div>
+        <div class="ssh-bar" id="sshBar">
+          <div class="ssh-cmd">SSH 命令：<span>ssh root@192.168.31.1</span></div>
+          <button type="button" class="mini-copy" id="copySshBtn">复制命令</button>
+        </div>
+      </div>
+
+      <div class="history-section" id="historySection">
+        <div class="history-header">
+          <span>最近计算记录</span>
+          <button type="button" class="text-btn" id="clearHistoryBtn">清空记录</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </section>
+
+    <details class="tips">
+      <summary>
+        <span>使用说明与常见问题</span>
+        <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </summary>
+      <div class="tips-content">
+        <p>• <strong>如何查看 SN：</strong>查看路由器底部铭牌标签上的 <code>SN</code> 字段，或登录管理后台（<code>192.168.31.1</code> / <code>miwifi.com</code>）在首页或「常用设置 → 系统状态」中查看。</p>
+        <p>• <strong>算法自动识别：</strong>大多数小米 / 红米路由器 SN 包含斜杠（如 <code>12345/A1B2C3D4</code>），系统会自动使用通用 Salt；不含斜杠的老款机型（如 R1D / R2D）会自动切换为初代 Salt。</p>
+        <p>• <strong>隐私安全：</strong>所有 MD5 运算均在当前浏览器本地执行，不会向任何服务器发送数据。</p>
+      </div>
+    </details>
+
+    <p class="footer-note">
+      <svg width="14" height="14" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <rect width="48" height="48" rx="14" fill="#FF6900"/>
+        <path fill="#fff" d="M10 33V15h14.5c3.7 0 6 2.3 6 6v12h-4.2V21.4c0-1.7-1-2.6-2.7-2.6h-9.4V33H10zm8.25-11.2h4v11.2h-4V21.8zM34 15h4.2v18H34V15z"/>
+      </svg>
+      <span>MiWiFi 本地离线工具 · 算法基于 RFC 1321 MD5</span>
+    </p>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /*
+     * A JavaScript implementation of the RSA Data Security, Inc. MD5 Message
+     * Digest Algorithm, as defined in RFC 1321.
+     * Version 2.1 Copyright (C) Paul Johnston 1999 - 2002.
+     * Other contributors: Greg Holt, Andrew Kepert, Ydnar, Lostinet
+     * Distributed under the BSD License
+     * See http://pajhome.org.uk/crypt/md5 for more info.
+     */
+    var hexcase = 0;
+    var b64pad  = "";
+    var chrsz   = 8;
+
+    function hex_md5(s){ return binl2hex(core_md5(str2binl(s), s.length * chrsz));}
+    function b64_md5(s){ return binl2b64(core_md5(str2binl(s), s.length * chrsz));}
+    function str_md5(s){ return binl2str(core_md5(str2binl(s), s.length * chrsz));}
+    function hex_hmac_md5(key, data) { return binl2hex(core_hmac_md5(key, data)); }
+    function b64_hmac_md5(key, data) { return binl2b64(core_hmac_md5(key, data)); }
+    function str_hmac_md5(key, data) { return binl2str(core_hmac_md5(key, data)); }
+
+    function core_md5(x, len)
+    {
+      x[len >> 5] |= 0x80 << ((len) % 32);
+      x[(((len + 64) >>> 9) << 4) + 14] = len;
+
+      var a =  1732584193;
+      var b = -271733879;
+      var c = -1732584194;
+      var d =  271733878;
+
+      for(var i = 0; i < x.length; i += 16)
+      {
+        var olda = a;
+        var oldb = b;
+        var oldc = c;
+        var oldd = d;
+
+        a = md5_ff(a, b, c, d, x[i+ 0], 7 , -680876936);
+        d = md5_ff(d, a, b, c, x[i+ 1], 12, -389564586);
+        c = md5_ff(c, d, a, b, x[i+ 2], 17,  606105819);
+        b = md5_ff(b, c, d, a, x[i+ 3], 22, -1044525330);
+        a = md5_ff(a, b, c, d, x[i+ 4], 7 , -176418897);
+        d = md5_ff(d, a, b, c, x[i+ 5], 12,  1200080426);
+        c = md5_ff(c, d, a, b, x[i+ 6], 17, -1473231341);
+        b = md5_ff(b, c, d, a, x[i+ 7], 22, -45705983);
+        a = md5_ff(a, b, c, d, x[i+ 8], 7 ,  1770035416);
+        d = md5_ff(d, a, b, c, x[i+ 9], 12, -1958414417);
+        c = md5_ff(c, d, a, b, x[i+10], 17, -42063);
+        b = md5_ff(b, c, d, a, x[i+11], 22, -1990404162);
+        a = md5_ff(a, b, c, d, x[i+12], 7 ,  1804603682);
+        d = md5_ff(d, a, b, c, x[i+13], 12, -40341101);
+        c = md5_ff(c, d, a, b, x[i+14], 17, -1502002290);
+        b = md5_ff(b, c, d, a, x[i+15], 22,  1236535329);
+
+        a = md5_gg(a, b, c, d, x[i+ 1], 5 , -165796510);
+        d = md5_gg(d, a, b, c, x[i+ 6], 9 , -1069501632);
+        c = md5_gg(c, d, a, b, x[i+11], 14,  643717713);
+        b = md5_gg(b, c, d, a, x[i+ 0], 20, -373897302);
+        a = md5_gg(a, b, c, d, x[i+ 5], 5 , -701558691);
+        d = md5_gg(d, a, b, c, x[i+10], 9 ,  38016083);
+        c = md5_gg(c, d, a, b, x[i+15], 14, -660478335);
+        b = md5_gg(b, c, d, a, x[i+ 4], 20, -405537848);
+        a = md5_gg(a, b, c, d, x[i+ 9], 5 ,  568446438);
+        d = md5_gg(d, a, b, c, x[i+14], 9 , -1019803690);
+        c = md5_gg(c, d, a, b, x[i+ 3], 14, -187363961);
+        b = md5_gg(b, c, d, a, x[i+ 8], 20,  1163531501);
+        a = md5_gg(a, b, c, d, x[i+13], 5 , -1444681467);
+        d = md5_gg(d, a, b, c, x[i+ 2], 9 , -51403784);
+        c = md5_gg(c, d, a, b, x[i+ 7], 14,  1735328473);
+        b = md5_gg(b, c, d, a, x[i+12], 20, -1926607734);
+
+        a = md5_hh(a, b, c, d, x[i+ 5], 4 , -378558);
+        d = md5_hh(d, a, b, c, x[i+ 8], 11, -2022574463);
+        c = md5_hh(c, d, a, b, x[i+11], 16,  1839030562);
+        b = md5_hh(b, c, d, a, x[i+14], 23, -35309556);
+        a = md5_hh(a, b, c, d, x[i+ 1], 4 , -1530992060);
+        d = md5_hh(d, a, b, c, x[i+ 4], 11,  1272893353);
+        c = md5_hh(c, d, a, b, x[i+ 7], 16, -155497632);
+        b = md5_hh(b, c, d, a, x[i+10], 23, -1094730640);
+        a = md5_hh(a, b, c, d, x[i+13], 4 ,  681279174);
+        d = md5_hh(d, a, b, c, x[i+ 0], 11, -358537222);
+        c = md5_hh(c, d, a, b, x[i+ 3], 16, -722521979);
+        b = md5_hh(b, c, d, a, x[i+ 6], 23,  76029189);
+        a = md5_hh(a, b, c, d, x[i+ 9], 4 , -640364487);
+        d = md5_hh(d, a, b, c, x[i+12], 11, -421815835);
+        c = md5_hh(c, d, a, b, x[i+15], 16,  530742520);
+        b = md5_hh(b, c, d, a, x[i+ 2], 23, -995338651);
+
+        a = md5_ii(a, b, c, d, x[i+ 0], 6 , -198630844);
+        d = md5_ii(d, a, b, c, x[i+ 7], 10,  1126891415);
+        c = md5_ii(c, d, a, b, x[i+14], 15, -1416354905);
+        b = md5_ii(b, c, d, a, x[i+ 5], 21, -57434055);
+        a = md5_ii(a, b, c, d, x[i+12], 6 ,  1700485571);
+        d = md5_ii(d, a, b, c, x[i+ 3], 10, -1894986606);
+        c = md5_ii(c, d, a, b, x[i+10], 15, -1051523);
+        b = md5_ii(b, c, d, a, x[i+ 1], 21, -2054922799);
+        a = md5_ii(a, b, c, d, x[i+ 8], 6 ,  1873313359);
+        d = md5_ii(d, a, b, c, x[i+15], 10, -30611744);
+        c = md5_ii(c, d, a, b, x[i+ 6], 15, -1560198380);
+        b = md5_ii(b, c, d, a, x[i+13], 21,  1309151649);
+        a = md5_ii(a, b, c, d, x[i+ 4], 6 , -145523070);
+        d = md5_ii(d, a, b, c, x[i+11], 10, -1120210379);
+        c = md5_ii(c, d, a, b, x[i+ 2], 15,  718787259);
+        b = md5_ii(b, c, d, a, x[i+ 9], 21, -343485551);
+
+        a = safe_add(a, olda);
+        b = safe_add(b, oldb);
+        c = safe_add(c, oldc);
+        d = safe_add(d, oldd);
+      }
+      return Array(a, b, c, d);
+    }
+
+    function md5_cmn(q, a, b, x, s, t) { return safe_add(bit_rol(safe_add(safe_add(a, q), safe_add(x, t)), s), b); }
+    function md5_ff(a, b, c, d, x, s, t) { return md5_cmn((b & c) | ((~b) & d), a, b, x, s, t); }
+    function md5_gg(a, b, c, d, x, s, t) { return md5_cmn((b & d) | (c & (~d)), a, b, x, s, t); }
+    function md5_hh(a, b, c, d, x, s, t) { return md5_cmn(b ^ c ^ d, a, b, x, s, t); }
+    function md5_ii(a, b, c, d, x, s, t) { return md5_cmn(c ^ (b | (~d)), a, b, x, s, t); }
+
+    function core_hmac_md5(key, data)
+    {
+      var bkey = str2binl(key);
+      if(bkey.length > 16) bkey = core_md5(bkey, key.length * chrsz);
+      var ipad = Array(16), opad = Array(16);
+      for(var i = 0; i < 16; i++)
+      {
+        ipad[i] = bkey[i] ^ 0x36363636;
+        opad[i] = bkey[i] ^ 0x5C5C5C5C;
+      }
+      var hash = core_md5(ipad.concat(str2binl(data)), 512 + data.length * chrsz);
+      return core_md5(opad.concat(hash), 512 + 128);
+    }
+
+    function safe_add(x, y)
+    {
+      var lsw = (x & 0xFFFF) + (y & 0xFFFF);
+      var msw = (x >> 16) + (y >> 16) + (lsw >> 16);
+      return (msw << 16) | (lsw & 0xFFFF);
+    }
+
+    function bit_rol(num, cnt)
+    {
+      return (num << cnt) | (num >>> (32 - cnt));
+    }
+
+    function str2binl(str)
+    {
+      var bin = Array();
+      var mask = (1 << chrsz) - 1;
+      for(var i = 0; i < str.length * chrsz; i += chrsz)
+        bin[i>>5] |= (str.charCodeAt(i / chrsz) & mask) << (i%32);
+      return bin;
+    }
+
+    function binl2str(bin)
+    {
+      var str = "";
+      var mask = (1 << chrsz) - 1;
+      for(var i = 0; i < bin.length * 32; i += chrsz)
+        str += String.fromCharCode((bin[i>>5] >>> (i % 32)) & mask);
+      return str;
+    }
+
+    function binl2hex(binarray)
+    {
+      var hex_tab = hexcase ? "0123456789ABCDEF" : "0123456789abcdef";
+      var str = "";
+      for(var i = 0; i < binarray.length * 4; i++)
+      {
+        str += hex_tab.charAt((binarray[i>>2] >> ((i%4)*8+4)) & 0xF) +
+               hex_tab.charAt((binarray[i>>2] >> ((i%4)*8  )) & 0xF);
+      }
+      return str;
+    }
+
+    function binl2b64(binarray)
+    {
+      var tab = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+      var str = "";
+      for(var i = 0; i < binarray.length * 4; i += 3)
+      {
+        var triplet = (((binarray[i   >> 2] >> 8 * ( i   %4)) & 0xFF) << 16)
+                    | (((binarray[i+1 >> 2] >> 8 * ((i+1)%4)) & 0xFF) << 8 )
+                    |  ((binarray[i+2 >> 2] >> 8 * ((i+2)%4)) & 0xFF);
+        for(var j = 0; j < 4; j++)
+        {
+          if(i * 8 + j * 6 > binarray.length * 32) str += b64pad;
+          else str += tab.charAt((triplet >> 6*(3-j)) & 0x3F);
+        }
+      }
+      return str;
+    }
+  </script>
+
+  <script>
+    (function () {
+      const r1d_salt = "A2E371B0-B34B-48A5-8C40-A7133F3B5D88";
+      const others_salt = "d44fb0960aa0-a5e6-4a30-250f-6d2df50a".split("-").reverse().join("-");
+      const HISTORY_KEY = "miwifi_sn_calc_history_v1";
+      const THEME_KEY = "miwifi_sn_calc_theme_v1";
+
+      const snInput = document.getElementById("sn");
+      const clearBtn = document.getElementById("clearBtn");
+      const modeBadge = document.getElementById("modeBadge");
+      const calcBtn = document.getElementById("calcBtn");
+      const pasteBtn = document.getElementById("pasteBtn");
+      const resultBox = document.getElementById("resultBox");
+      const pwdDisplay = document.getElementById("PWD");
+      const copyBtn = document.getElementById("copyBtn");
+      const copyBtnText = document.getElementById("copyBtnText");
+      const sshBar = document.getElementById("sshBar");
+      const copySshBtn = document.getElementById("copySshBtn");
+      const historySection = document.getElementById("historySection");
+      const historyList = document.getElementById("historyList");
+      const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+      const themeToggle = document.getElementById("themeToggle");
+      const iconSun = document.getElementById("iconSun");
+      const iconMoon = document.getElementById("iconMoon");
+      const toastEl = document.getElementById("toast");
+      const modeButtons = document.querySelectorAll(".pill-btn");
+
+      let saltMode = "auto"; // "auto" | "others" | "r1d"
+      let currentPassword = "";
+      let toastTimer = null;
+      let copyResetTimer = null;
+
+      /* Theme */
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        const isDark = theme === "dark";
+        iconSun.style.display = isDark ? "block" : "none";
+        iconMoon.style.display = isDark ? "none" : "block";
+      }
+
+      function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+        if (saved === "dark" || saved === "light") {
+          applyTheme(saved);
+        } else {
+          const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          applyTheme(prefersDark ? "dark" : "light");
+        }
+      }
+
+      themeToggle.addEventListener("click", function () {
+        const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        const next = current === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      });
+
+      /* Toast */
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("show");
+        }, 2000);
+      }
+
+      /* Clipboard with fallback for file:// */
+      async function copyText(text) {
+        if (!text) return false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (e) {}
+        }
+        try {
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.appendChild(textarea);
+          textarea.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(textarea);
+          return ok;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      /* Core calculation */
+      function resolveSaltType(sn) {
+        if (saltMode === "others") return "others";
+        if (saltMode === "r1d") return "r1d";
+        return sn.indexOf("/") > 0 ? "others" : "r1d";
+      }
+
+      function computePassword(sn) {
+        const type = resolveSaltType(sn);
+        const salt = type === "others" ? others_salt : r1d_salt;
+        return {
+          pwd: hex_md5(sn + salt).substr(0, 8),
+          type: type
+        };
+      }
+
+      function updateUI(saveToHistory) {
+        const raw = snInput.value;
+        const sn = raw.trim();
+        clearBtn.classList.toggle("visible", raw.length > 0);
+
+        if (!sn) {
+          currentPassword = "";
+          modeBadge.textContent = "等待输入";
+          modeBadge.className = "mode-badge";
+          resultBox.classList.remove("has-result");
+          pwdDisplay.textContent = "输入 SN 后自动计算 8 位 Root 密码";
+          pwdDisplay.classList.add("empty");
+          copyBtn.disabled = true;
+          sshBar.classList.remove("visible");
+          return;
+        }
+
+        const result = computePassword(sn);
+        currentPassword = result.pwd;
+
+        if (result.type === "others") {
+          modeBadge.textContent = saltMode === "auto" ? "自动识别：通用机型" : "手动：通用机型";
+          modeBadge.className = "mode-badge modern";
+        } else {
+          modeBadge.textContent = saltMode === "auto" ? "自动识别：R1D / R2D" : "手动：R1D / R2D";
+          modeBadge.className = "mode-badge legacy";
+        }
+
+        resultBox.classList.add("has-result");
+        pwdDisplay.textContent = currentPassword;
+        pwdDisplay.classList.remove("empty");
+        copyBtn.disabled = false;
+        sshBar.classList.add("visible");
+
+        if (saveToHistory) {
+          addHistory(sn, currentPassword, result.type);
+        }
+      }
+
+      window.calc = function () {
+        const sn = snInput.value.trim();
+        if (!sn) {
+          showToast("请先输入路由器 SN");
+          snInput.focus();
+          return;
+        }
+        updateUI(true);
+        showToast("密码已计算");
+      };
+
+      /* History */
+      function loadHistory() {
+        try {
+          const data = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+          return Array.isArray(data) ? data : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveHistory(list) {
+        try {
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function addHistory(sn, pwd, type) {
+        let list = loadHistory().filter(function (item) {
+          return !(item.sn === sn && item.pwd === pwd);
+        });
+        list.unshift({ sn: sn, pwd: pwd, type: type });
+        if (list.length > 6) list = list.slice(0, 6);
+        saveHistory(list);
+        renderHistory();
+      }
+
+      function renderHistory() {
+        const list = loadHistory();
+        if (!list.length) {
+          historySection.classList.remove("visible");
+          historyList.innerHTML = "";
+          return;
+        }
+        historySection.classList.add("visible");
+        historyList.innerHTML = "";
+        list.forEach(function (item) {
+          const row = document.createElement("div");
+          row.className = "history-item";
+
+          const info = document.createElement("div");
+          info.className = "history-info";
+
+          const snEl = document.createElement("span");
+          snEl.className = "history-sn";
+          snEl.textContent = item.sn;
+
+          const pwdEl = document.createElement("span");
+          pwdEl.className = "history-pwd";
+          pwdEl.textContent = item.pwd;
+
+          info.appendChild(snEl);
+          info.appendChild(pwdEl);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "copy-btn";
+          btn.textContent = "复制";
+          btn.addEventListener("click", async function () {
+            const ok = await copyText(item.pwd);
+            showToast(ok ? "已复制密码：" + item.pwd : "复制失败，请手动选中复制");
+          });
+
+          row.appendChild(info);
+          row.appendChild(btn);
+          historyList.appendChild(row);
+        });
+      }
+
+      /* Events */
+      snInput.addEventListener("input", function () {
+        updateUI(false);
+      });
+
+      snInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          window.calc();
+        }
+      });
+
+      clearBtn.addEventListener("click", function () {
+        snInput.value = "";
+        updateUI(false);
+        snInput.focus();
+      });
+
+      calcBtn.addEventListener("click", function () {
+        window.calc();
+      });
+
+      pasteBtn.addEventListener("click", async function () {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          try {
+            const text = await navigator.clipboard.readText();
+            if (text) {
+              snInput.value = text.trim();
+              updateUI(true);
+              showToast("已粘贴并计算");
+              return;
+            }
+          } catch (e) {}
+        }
+        snInput.focus();
+        showToast("浏览器限制读取剪贴板，请按 Ctrl+V 粘贴");
+      });
+
+      copyBtn.addEventListener("click", async function () {
+        if (!currentPassword) return;
+        const ok = await copyText(currentPassword);
+        if (ok) {
+          addHistory(snInput.value.trim(), currentPassword, resolveSaltType(snInput.value.trim()));
+          copyBtn.classList.add("copied");
+          copyBtnText.textContent = "已复制";
+          showToast("Root 密码已复制到剪贴板");
+          clearTimeout(copyResetTimer);
+          copyResetTimer = setTimeout(function () {
+            copyBtn.classList.remove("copied");
+            copyBtnText.textContent = "复制密码";
+          }, 1800);
+        } else {
+          showToast("复制失败，请手动选中复制");
+        }
+      });
+
+      copySshBtn.addEventListener("click", async function () {
+        const ok = await copyText("ssh root@192.168.31.1");
+        showToast(ok ? "已复制 SSH 命令" : "复制失败");
+      });
+
+      modeButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          saltMode = btn.getAttribute("data-mode");
+          modeButtons.forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          updateUI(false);
+        });
+      });
+
+      clearHistoryBtn.addEventListener("click", function () {
+        saveHistory([]);
+        renderHistory();
+        showToast("已清空计算记录");
+      });
+
+      initTheme();
+      renderHistory();
+      snInput.focus();
+    })();
+  </script>
+</body>
+</html>
