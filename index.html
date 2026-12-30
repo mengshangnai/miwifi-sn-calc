@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>小米 / 红米 Redmi 路由器 SN 计算 Root 密码</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='%23FF6900'/%3E%3Cpath fill='%23fff' d='M10 33V15h14.5c3.7 0 6 2.3 6 6v12h-4.2V21.4c0-1.7-1-2.6-2.7-2.6h-9.4V33H10zm8.25-11.2h4v11.2h-4V21.8zM34 15h4.2v18H34V15z'/%3E%3C/svg%3E">
-  <meta name="keywords" content="小米,红米,Redmi,SN计算,Root密码,SSH密码">
+  <meta name="keywords" content="小米,红米,Redmi,Xiaomi,MiWiFi,SN计算,Root密码,SSH密码,Root Password">
   <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
   <style>
     :root {
@@ -125,6 +125,7 @@
       display: flex;
       align-items: center;
       gap: 14px;
+      min-width: 0;
     }
 
     .logo {
@@ -141,7 +142,7 @@
     }
 
     .title-group h1 {
-      font-size: 18.5px;
+      font-size: 18px;
       font-weight: 700;
       letter-spacing: -0.01em;
       line-height: 1.3;
@@ -186,24 +187,40 @@
       color: #f87171;
     }
 
-    .theme-btn {
-      width: 36px;
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
       height: 36px;
+      min-width: 36px;
+      padding: 0 9px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--card-subtle);
       color: var(--text-secondary);
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 4px;
       cursor: pointer;
-      flex-shrink: 0;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
       transition: all 0.2s ease;
     }
 
-    .theme-btn:hover {
+    .icon-btn:hover {
       border-color: var(--border-strong);
       color: var(--text);
+    }
+
+    .theme-btn {
+      width: 36px;
+      padding: 0;
     }
 
     /* Form */
@@ -511,7 +528,7 @@
       white-space: nowrap;
     }
 
-    .ssh-cmd span {
+    .ssh-cmd span.cmd-code {
       color: var(--text);
       font-weight: 600;
     }
@@ -526,6 +543,7 @@
       flex-shrink: 0;
       padding: 2px 6px;
       border-radius: 6px;
+      font-family: var(--font-sans);
     }
 
     .mini-copy:hover {
@@ -712,6 +730,14 @@
       .pwd-display {
         font-size: 26px;
       }
+      .header {
+        gap: 8px;
+      }
+      .logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+      }
     }
   </style>
 </head>
@@ -733,35 +759,40 @@
             </svg>
           </div>
           <div class="title-group">
-            <h1>小米 / 红米路由器 Root 密码计算器</h1>
+            <h1 id="headingText">小米 / 红米路由器 Root 密码计算器</h1>
             <div class="brand-tags">
               <span class="brand-chip mi">Xiaomi</span>
               <span class="brand-chip redmi">Redmi</span>
               <span class="brand-chip">MiWiFi SSH</span>
-              <span class="brand-chip">本地离线</span>
+              <span class="brand-chip" id="chipOffline">本地离线</span>
             </div>
           </div>
         </div>
-        <button type="button" class="theme-btn" id="themeToggle" title="切换浅色/深色主题" aria-label="切换主题">
-          <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-            <circle cx="12" cy="12" r="5"></circle>
-            <line x1="12" y1="1" x2="12" y2="3"></line>
-            <line x1="12" y1="21" x2="12" y2="23"></line>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-            <line x1="1" y1="12" x2="3" y2="12"></line>
-            <line x1="21" y1="12" x2="23" y2="12"></line>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-          </svg>
-          <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-        </button>
+        <div class="header-controls">
+          <button type="button" class="icon-btn" id="langToggle" title="Switch to English" aria-label="Switch language">
+            <span id="langToggleText">EN</span>
+          </button>
+          <button type="button" class="icon-btn theme-btn" id="themeToggle" title="切换浅色/深色主题" aria-label="切换主题">
+            <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
       </header>
 
       <div class="field-header">
-        <label class="field-label" for="sn">设备序列号 (SN)</label>
+        <label class="field-label" for="sn" id="snLabel">设备序列号 (SN)</label>
         <span class="mode-badge" id="modeBadge">等待输入</span>
       </div>
 
@@ -783,11 +814,11 @@
         </button>
       </div>
 
-      <div class="salt-selector" role="group" aria-label="算法模式">
-        <span class="salt-label">算法模式：</span>
-        <button type="button" class="pill-btn active" data-mode="auto">自动识别</button>
-        <button type="button" class="pill-btn" data-mode="others">通用机型 (含 /)</button>
-        <button type="button" class="pill-btn" data-mode="r1d">R1D / R2D</button>
+      <div class="salt-selector" role="group" id="saltGroup" aria-label="算法模式">
+        <span class="salt-label" id="saltLabel">算法模式：</span>
+        <button type="button" class="pill-btn active" data-mode="auto" id="modeAutoBtn">自动识别</button>
+        <button type="button" class="pill-btn" data-mode="others" id="modeOthersBtn">通用机型 (含 /)</button>
+        <button type="button" class="pill-btn" data-mode="r1d" id="modeR1dBtn">R1D / R2D</button>
       </div>
 
       <div class="actions">
@@ -796,7 +827,7 @@
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
             <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
           </svg>
-          计算 Root 密码
+          <span id="calcBtnText">计算 Root 密码</span>
         </button>
         <button type="button" class="btn-secondary" id="pasteBtn" title="从剪贴板粘贴 SN">
           粘贴
@@ -805,7 +836,7 @@
 
       <div class="result-box" id="resultBox">
         <div class="result-top">
-          <span class="result-title">SSH Root 密码</span>
+          <span class="result-title" id="resultTitle">SSH Root 密码</span>
           <button type="button" class="copy-btn" id="copyBtn" disabled>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -816,14 +847,14 @@
         </div>
         <div id="PWD" class="pwd-display empty">输入 SN 后自动计算 8 位 Root 密码</div>
         <div class="ssh-bar" id="sshBar">
-          <div class="ssh-cmd">SSH 命令：<span>ssh root@192.168.31.1</span></div>
+          <div class="ssh-cmd"><span id="sshLabel">SSH 命令：</span><span class="cmd-code">ssh root@192.168.31.1</span></div>
           <button type="button" class="mini-copy" id="copySshBtn">复制命令</button>
         </div>
       </div>
 
       <div class="history-section" id="historySection">
         <div class="history-header">
-          <span>最近计算记录</span>
+          <span id="historyTitle">最近计算记录</span>
           <button type="button" class="text-btn" id="clearHistoryBtn">清空记录</button>
         </div>
         <div class="history-list" id="historyList"></div>
@@ -832,16 +863,12 @@
 
     <details class="tips">
       <summary>
-        <span>使用说明与常见问题</span>
+        <span id="tipsSummary">使用说明与常见问题</span>
         <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="6 9 12 15 18 9"></polyline>
         </svg>
       </summary>
-      <div class="tips-content">
-        <p>• <strong>如何查看 SN：</strong>查看路由器底部铭牌标签上的 <code>SN</code> 字段，或登录管理后台（<code>192.168.31.1</code> / <code>miwifi.com</code>）在首页或「常用设置 → 系统状态」中查看。</p>
-        <p>• <strong>算法自动识别：</strong>大多数小米 / 红米路由器 SN 包含斜杠（如 <code>12345/A1B2C3D4</code>），系统会自动使用通用 Salt；不含斜杠的老款机型（如 R1D / R2D）会自动切换为初代 Salt。</p>
-        <p>• <strong>隐私安全：</strong>所有 MD5 运算均在当前浏览器本地执行，不会向任何服务器发送数据。</p>
-      </div>
+      <div class="tips-content" id="tipsContent"></div>
     </details>
 
     <p class="footer-note">
@@ -849,7 +876,7 @@
         <rect width="48" height="48" rx="14" fill="#FF6900"/>
         <path fill="#fff" d="M10 33V15h14.5c3.7 0 6 2.3 6 6v12h-4.2V21.4c0-1.7-1-2.6-2.7-2.6h-9.4V33H10zm8.25-11.2h4v11.2h-4V21.8zM34 15h4.2v18H34V15z"/>
       </svg>
-      <span>MiWiFi 本地离线工具 · 算法基于 RFC 1321 MD5</span>
+      <span id="footerNote">MiWiFi 本地离线工具 · 算法基于 RFC 1321 MD5</span>
     </p>
   </main>
 
@@ -1055,31 +1082,217 @@
       const others_salt = "d44fb0960aa0-a5e6-4a30-250f-6d2df50a".split("-").reverse().join("-");
       const HISTORY_KEY = "miwifi_sn_calc_history_v1";
       const THEME_KEY = "miwifi_sn_calc_theme_v1";
+      const LANG_KEY = "miwifi_sn_calc_lang_v1";
 
+      const I18N = {
+        zh: {
+          htmlLang: "zh-CN",
+          pageTitle: "小米 / 红米 Redmi 路由器 SN 计算 Root 密码",
+          heading: "小米 / 红米路由器 Root 密码计算器",
+          chipOffline: "本地离线",
+          langBtnText: "EN",
+          langBtnTitle: "Switch to English",
+          themeBtnTitle: "切换浅色/深色主题",
+          snLabel: "设备序列号 (SN)",
+          snPlaceholder: "输入路由器 SN，例如 12345/A1B2C3D4",
+          clearTitle: "清空输入",
+          badgeWaiting: "等待输入",
+          badgeAutoModern: "自动识别：通用机型",
+          badgeManualModern: "手动：通用机型",
+          badgeAutoLegacy: "自动识别：R1D / R2D",
+          badgeManualLegacy: "手动：R1D / R2D",
+          saltGroupAria: "算法模式",
+          saltLabel: "算法模式：",
+          modeAuto: "自动识别",
+          modeOthers: "通用机型 (含 /)",
+          modeR1d: "R1D / R2D",
+          calcBtn: "计算 Root 密码",
+          pasteBtn: "粘贴",
+          pasteTitle: "从剪贴板粘贴 SN",
+          resultTitle: "SSH Root 密码",
+          copyBtn: "复制密码",
+          copiedBtn: "已复制",
+          pwdEmpty: "输入 SN 后自动计算 8 位 Root 密码",
+          sshLabel: "SSH 命令：",
+          copySshBtn: "复制命令",
+          historyTitle: "最近计算记录",
+          clearHistoryBtn: "清空记录",
+          historyCopyBtn: "复制",
+          tipsSummary: "使用说明与常见问题",
+          tipsHtml:
+            "<p>• <strong>如何查看 SN：</strong>查看路由器底部铭牌标签上的 <code>SN</code> 字段，或登录管理后台（<code>192.168.31.1</code> / <code>miwifi.com</code>）在首页或「常用设置 → 系统状态」中查看。</p>" +
+            "<p>• <strong>算法自动识别：</strong>大多数小米 / 红米路由器 SN 包含斜杠（如 <code>12345/A1B2C3D4</code>），系统会自动使用通用 Salt；不含斜杠的老款机型（如 R1D / R2D）会自动切换为初代 Salt。</p>" +
+            "<p>• <strong>隐私安全：</strong>所有 MD5 运算均在当前浏览器本地执行，不会向任何服务器发送数据。</p>",
+          footerNote: "MiWiFi 本地离线工具 · 算法基于 RFC 1321 MD5",
+          toastNeedSn: "请先输入路由器 SN",
+          toastCalculated: "密码已计算",
+          toastPasted: "已粘贴并计算",
+          toastPasteBlocked: "浏览器限制读取剪贴板，请按 Ctrl+V 粘贴",
+          toastCopied: "Root 密码已复制到剪贴板",
+          toastCopiedValue: function (pwd) { return "已复制密码：" + pwd; },
+          toastCopyFailed: "复制失败，请手动选中复制",
+          toastSshCopied: "已复制 SSH 命令",
+          toastSshCopyFailed: "复制失败",
+          toastHistoryCleared: "已清空计算记录"
+        },
+        en: {
+          htmlLang: "en",
+          pageTitle: "Xiaomi / Redmi Router SSH Root Password Calculator",
+          heading: "Xiaomi / Redmi Root Password Calculator",
+          chipOffline: "Offline",
+          langBtnText: "中文",
+          langBtnTitle: "切换为中文",
+          themeBtnTitle: "Toggle light / dark theme",
+          snLabel: "Device Serial Number (SN)",
+          snPlaceholder: "Enter router SN, e.g. 12345/A1B2C3D4",
+          clearTitle: "Clear input",
+          badgeWaiting: "Waiting",
+          badgeAutoModern: "Auto: Modern Models",
+          badgeManualModern: "Manual: Modern Models",
+          badgeAutoLegacy: "Auto: R1D / R2D",
+          badgeManualLegacy: "Manual: R1D / R2D",
+          saltGroupAria: "Algorithm mode",
+          saltLabel: "Algorithm:",
+          modeAuto: "Auto",
+          modeOthers: "Modern (with /)",
+          modeR1d: "R1D / R2D",
+          calcBtn: "Calculate Root Password",
+          pasteBtn: "Paste",
+          pasteTitle: "Paste SN from clipboard",
+          resultTitle: "SSH Root Password",
+          copyBtn: "Copy",
+          copiedBtn: "Copied",
+          pwdEmpty: "Enter SN to calculate 8-char Root password",
+          sshLabel: "SSH Command: ",
+          copySshBtn: "Copy",
+          historyTitle: "Recent History",
+          clearHistoryBtn: "Clear",
+          historyCopyBtn: "Copy",
+          tipsSummary: "Usage Guide & FAQ",
+          tipsHtml:
+            "<p>• <strong>Where to find SN:</strong> Check the <code>SN</code> label on the bottom of your router, or sign in to the admin panel (<code>192.168.31.1</code> / <code>miwifi.com</code>) under Home or System Status.</p>" +
+            "<p>• <strong>Auto Detection:</strong> Most Xiaomi / Redmi router SNs contain a slash (e.g. <code>12345/A1B2C3D4</code>) and automatically use the modern Salt; legacy models without a slash (such as R1D / R2D) use the legacy Salt.</p>" +
+            "<p>• <strong>Privacy First:</strong> All MD5 calculations run 100% locally in your browser. No data is ever uploaded.</p>",
+          footerNote: "MiWiFi Offline Tool · Powered by RFC 1321 MD5",
+          toastNeedSn: "Please enter router SN first",
+          toastCalculated: "Password calculated",
+          toastPasted: "Pasted and calculated",
+          toastPasteBlocked: "Clipboard access blocked; press Ctrl+V to paste",
+          toastCopied: "Root password copied to clipboard",
+          toastCopiedValue: function (pwd) { return "Copied password: " + pwd; },
+          toastCopyFailed: "Copy failed, please copy manually",
+          toastSshCopied: "SSH command copied",
+          toastSshCopyFailed: "Copy failed",
+          toastHistoryCleared: "History cleared"
+        }
+      };
+
+      const headingText = document.getElementById("headingText");
+      const chipOffline = document.getElementById("chipOffline");
+      const langToggle = document.getElementById("langToggle");
+      const langToggleText = document.getElementById("langToggleText");
+      const snLabel = document.getElementById("snLabel");
       const snInput = document.getElementById("sn");
       const clearBtn = document.getElementById("clearBtn");
       const modeBadge = document.getElementById("modeBadge");
+      const saltGroup = document.getElementById("saltGroup");
+      const saltLabel = document.getElementById("saltLabel");
+      const modeAutoBtn = document.getElementById("modeAutoBtn");
+      const modeOthersBtn = document.getElementById("modeOthersBtn");
+      const modeR1dBtn = document.getElementById("modeR1dBtn");
       const calcBtn = document.getElementById("calcBtn");
+      const calcBtnText = document.getElementById("calcBtnText");
       const pasteBtn = document.getElementById("pasteBtn");
       const resultBox = document.getElementById("resultBox");
+      const resultTitle = document.getElementById("resultTitle");
       const pwdDisplay = document.getElementById("PWD");
       const copyBtn = document.getElementById("copyBtn");
       const copyBtnText = document.getElementById("copyBtnText");
       const sshBar = document.getElementById("sshBar");
+      const sshLabel = document.getElementById("sshLabel");
       const copySshBtn = document.getElementById("copySshBtn");
       const historySection = document.getElementById("historySection");
+      const historyTitle = document.getElementById("historyTitle");
       const historyList = document.getElementById("historyList");
       const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+      const tipsSummary = document.getElementById("tipsSummary");
+      const tipsContent = document.getElementById("tipsContent");
+      const footerNote = document.getElementById("footerNote");
       const themeToggle = document.getElementById("themeToggle");
       const iconSun = document.getElementById("iconSun");
       const iconMoon = document.getElementById("iconMoon");
       const toastEl = document.getElementById("toast");
       const modeButtons = document.querySelectorAll(".pill-btn");
 
+      let currentLang = "zh";
       let saltMode = "auto"; // "auto" | "others" | "r1d"
       let currentPassword = "";
       let toastTimer = null;
       let copyResetTimer = null;
+
+      function t(key) {
+        return I18N[currentLang][key];
+      }
+
+      /* Language */
+      function applyLang(lang) {
+        currentLang = lang === "en" ? "en" : "zh";
+        const dict = I18N[currentLang];
+
+        document.documentElement.setAttribute("lang", dict.htmlLang);
+        document.title = dict.pageTitle;
+        headingText.textContent = dict.heading;
+        chipOffline.textContent = dict.chipOffline;
+        langToggleText.textContent = dict.langBtnText;
+        langToggle.title = dict.langBtnTitle;
+        themeToggle.title = dict.themeBtnTitle;
+        themeToggle.setAttribute("aria-label", dict.themeBtnTitle);
+
+        snLabel.textContent = dict.snLabel;
+        snInput.placeholder = dict.snPlaceholder;
+        clearBtn.title = dict.clearTitle;
+        clearBtn.setAttribute("aria-label", dict.clearTitle);
+
+        saltGroup.setAttribute("aria-label", dict.saltGroupAria);
+        saltLabel.textContent = dict.saltLabel;
+        modeAutoBtn.textContent = dict.modeAuto;
+        modeOthersBtn.textContent = dict.modeOthers;
+        modeR1dBtn.textContent = dict.modeR1d;
+
+        calcBtnText.textContent = dict.calcBtn;
+        pasteBtn.textContent = dict.pasteBtn;
+        pasteBtn.title = dict.pasteTitle;
+
+        resultTitle.textContent = dict.resultTitle;
+        if (!copyBtn.classList.contains("copied")) {
+          copyBtnText.textContent = dict.copyBtn;
+        } else {
+          copyBtnText.textContent = dict.copiedBtn;
+        }
+        sshLabel.textContent = dict.sshLabel;
+        copySshBtn.textContent = dict.copySshBtn;
+
+        historyTitle.textContent = dict.historyTitle;
+        clearHistoryBtn.textContent = dict.clearHistoryBtn;
+        tipsSummary.textContent = dict.tipsSummary;
+        tipsContent.innerHTML = dict.tipsHtml;
+        footerNote.textContent = dict.footerNote;
+
+        updateUI(false);
+        renderHistory();
+      }
+
+      function initLang() {
+        let saved = null;
+        try { saved = localStorage.getItem(LANG_KEY); } catch (e) {}
+        applyLang(saved === "en" ? "en" : "zh");
+      }
+
+      langToggle.addEventListener("click", function () {
+        const next = currentLang === "zh" ? "en" : "zh";
+        applyLang(next);
+        try { localStorage.setItem(LANG_KEY, next); } catch (e) {}
+      });
 
       /* Theme */
       function applyTheme(theme) {
@@ -1164,10 +1377,10 @@
 
         if (!sn) {
           currentPassword = "";
-          modeBadge.textContent = "等待输入";
+          modeBadge.textContent = t("badgeWaiting");
           modeBadge.className = "mode-badge";
           resultBox.classList.remove("has-result");
-          pwdDisplay.textContent = "输入 SN 后自动计算 8 位 Root 密码";
+          pwdDisplay.textContent = t("pwdEmpty");
           pwdDisplay.classList.add("empty");
           copyBtn.disabled = true;
           sshBar.classList.remove("visible");
@@ -1178,10 +1391,10 @@
         currentPassword = result.pwd;
 
         if (result.type === "others") {
-          modeBadge.textContent = saltMode === "auto" ? "自动识别：通用机型" : "手动：通用机型";
+          modeBadge.textContent = saltMode === "auto" ? t("badgeAutoModern") : t("badgeManualModern");
           modeBadge.className = "mode-badge modern";
         } else {
-          modeBadge.textContent = saltMode === "auto" ? "自动识别：R1D / R2D" : "手动：R1D / R2D";
+          modeBadge.textContent = saltMode === "auto" ? t("badgeAutoLegacy") : t("badgeManualLegacy");
           modeBadge.className = "mode-badge legacy";
         }
 
@@ -1199,12 +1412,12 @@
       window.calc = function () {
         const sn = snInput.value.trim();
         if (!sn) {
-          showToast("请先输入路由器 SN");
+          showToast(t("toastNeedSn"));
           snInput.focus();
           return;
         }
         updateUI(true);
-        showToast("密码已计算");
+        showToast(t("toastCalculated"));
       };
 
       /* History */
@@ -1263,10 +1476,10 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "copy-btn";
-          btn.textContent = "复制";
+          btn.textContent = t("historyCopyBtn");
           btn.addEventListener("click", async function () {
             const ok = await copyText(item.pwd);
-            showToast(ok ? "已复制密码：" + item.pwd : "复制失败，请手动选中复制");
+            showToast(ok ? t("toastCopiedValue")(item.pwd) : t("toastCopyFailed"));
           });
 
           row.appendChild(info);
@@ -1304,13 +1517,13 @@
             if (text) {
               snInput.value = text.trim();
               updateUI(true);
-              showToast("已粘贴并计算");
+              showToast(t("toastPasted"));
               return;
             }
           } catch (e) {}
         }
         snInput.focus();
-        showToast("浏览器限制读取剪贴板，请按 Ctrl+V 粘贴");
+        showToast(t("toastPasteBlocked"));
       });
 
       copyBtn.addEventListener("click", async function () {
@@ -1319,21 +1532,21 @@
         if (ok) {
           addHistory(snInput.value.trim(), currentPassword, resolveSaltType(snInput.value.trim()));
           copyBtn.classList.add("copied");
-          copyBtnText.textContent = "已复制";
-          showToast("Root 密码已复制到剪贴板");
+          copyBtnText.textContent = t("copiedBtn");
+          showToast(t("toastCopied"));
           clearTimeout(copyResetTimer);
           copyResetTimer = setTimeout(function () {
             copyBtn.classList.remove("copied");
-            copyBtnText.textContent = "复制密码";
+            copyBtnText.textContent = t("copyBtn");
           }, 1800);
         } else {
-          showToast("复制失败，请手动选中复制");
+          showToast(t("toastCopyFailed"));
         }
       });
 
       copySshBtn.addEventListener("click", async function () {
         const ok = await copyText("ssh root@192.168.31.1");
-        showToast(ok ? "已复制 SSH 命令" : "复制失败");
+        showToast(ok ? t("toastSshCopied") : t("toastSshCopyFailed"));
       });
 
       modeButtons.forEach(function (btn) {
@@ -1349,11 +1562,11 @@
       clearHistoryBtn.addEventListener("click", function () {
         saveHistory([]);
         renderHistory();
-        showToast("已清空计算记录");
+        showToast(t("toastHistoryCleared"));
       });
 
       initTheme();
-      renderHistory();
+      initLang();
       snInput.focus();
     })();
   </script>
